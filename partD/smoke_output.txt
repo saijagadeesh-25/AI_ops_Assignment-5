@@ -1,0 +1,27 @@
+Smoke test against http://127.0.0.1:8000/v1/models/eta:predict  (expect v1)
+[PASS] 1 health endpoint                  HTTP 200 {"status":"ok","model_version":"v2"}
+[FAIL] 2 model version                    model_version=v2 (expected v1)
+[PASS] 3 response contract + order        batch=[112.8, 30.9, 247.0] singles=[112.8, 30.9, 247.0]
+[PASS] 4 invalid input -> 422             hour=25 / bad type / empty batch -> [422, 422, 422]
+[PASS] 5 infeasible delivery -> 422       HTTP 422
+[PASS] 6 sanity: longer distance          distance 5/20/50/100 km -> [35.4, 77.5, 140.3, 253.0]
+[PASS] 7 sanity: heavier traffic          traffic 0.1/0.5/0.9 -> [62.3, 77.5, 93.6]
+[PASS] 8 sanity: plausible range          short/medium/long -> [13.4, 77.5, 389.9] min
+[PASS] 9 latency p95                      p95 over 50 single-row calls = 4.6 ms (limit 80.0)
+
+8/9 checks passed -> ABORT: 2 model version
+exit code: 1
+
+Smoke test against http://127.0.0.1:8000/v1/models/eta:predict  (expect v2)
+[PASS] 1 health endpoint                  HTTP 200 {"status":"ok","model_version":"v2"}
+[PASS] 2 model version                    model_version=v2 (expected v2)
+[PASS] 3 response contract + order        batch=[112.8, 30.9, 247.0] singles=[112.8, 30.9, 247.0]
+[PASS] 4 invalid input -> 422             hour=25 / bad type / empty batch -> [422, 422, 422]
+[PASS] 5 infeasible delivery -> 422       HTTP 422
+[PASS] 6 sanity: longer distance          distance 5/20/50/100 km -> [35.4, 77.5, 140.3, 253.0]
+[PASS] 7 sanity: heavier traffic          traffic 0.1/0.5/0.9 -> [62.3, 77.5, 93.6]
+[PASS] 8 sanity: plausible range          short/medium/long -> [13.4, 77.5, 389.9] min
+[PASS] 9 latency p95                      p95 over 50 single-row calls = 4.4 ms (limit 80.0)
+
+9/9 checks passed -> RELEASE OK
+exit code: 0

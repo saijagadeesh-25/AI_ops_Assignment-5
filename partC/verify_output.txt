@@ -1,0 +1,24 @@
+Ray cluster: 2.0 CPUs
+Replica CPU reservation: 0.25  -> router 1x + prod 2x + candidate max 3x = 1.50 CPU (<= 2)
+Candidate autoscaling_config: {'min_replicas': 1, 'initial_replicas': 1, 'max_replicas': 3, 'target_ongoing_requests': 2, 'metrics_interval_s': 2, 'look_back_period_s': 10, 'upscale_delay_s': 5, 'downscale_delay_s': 30}
+Deployments: EtaProd=HEALTHY, EtaCandidate=HEALTHY, Router=HEALTHY
+
+(a) weight=0.2: 207/1000 customers on v2 -> share = 0.207
+    PASS: within 0.2 +- 0.04
+
+(b) second call for 200 customers: 0 changed arm (44 of them on v2)
+    PASS: all 200 got the same arm
+
+(c) after serve.delete + identical redeploy: 0 of 200 changed arm
+    PASS: stickiness survives a redeploy (hash is not process-dependent)
+
+(d) weight=0.5: share = 0.488; of 207 customers on v2 before, 0 moved back to v1; 281 moved v1 -> v2
+    PASS: no candidate customer moved back to prod
+
+(e) X-Beta: 1 on 50 requests from customers normally on v1 -> 50/50 answered by v2
+    same customer without the header -> v1
+    PASS: header override works and does not change the customer's normal arm
+
+Final deployment status: EtaProd=HEALTHY, EtaCandidate=HEALTHY, Router=HEALTHY
+
+ALL 5 CHECKS PASSED  (39 s)

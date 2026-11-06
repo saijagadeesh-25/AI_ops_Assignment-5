@@ -1,0 +1,215 @@
+{
+  "machine": {
+    "logical_cpus": 20,
+    "python": "3.12.15",
+    "platform": "Linux-7.0.0-42-generic-x86_64-with-glibc2.43"
+  },
+  "duration_s": 4,
+  "sweep_1_worker": [
+    {
+      "concurrency": 1,
+      "requests": 1726,
+      "rps": 431.5,
+      "p50_ms": 2.3,
+      "p95_ms": 2.5,
+      "p99_ms": 2.8,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 1726
+      },
+      "littles_law_latency_ms": 2.3,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 2,
+      "requests": 2148,
+      "rps": 537.0,
+      "p50_ms": 3.5,
+      "p95_ms": 5.3,
+      "p99_ms": 8.8,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 2148
+      },
+      "littles_law_latency_ms": 3.7,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 4,
+      "requests": 2117,
+      "rps": 529.2,
+      "p50_ms": 7.1,
+      "p95_ms": 11.9,
+      "p99_ms": 15.1,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 2117
+      },
+      "littles_law_latency_ms": 7.6,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 8,
+      "requests": 1328,
+      "rps": 332.0,
+      "p50_ms": 23.5,
+      "p95_ms": 42.5,
+      "p99_ms": 51.7,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 1328
+      },
+      "littles_law_latency_ms": 24.1,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 16,
+      "requests": 1107,
+      "rps": 276.8,
+      "p50_ms": 57.3,
+      "p95_ms": 91.6,
+      "p99_ms": 116.6,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 1107
+      },
+      "littles_law_latency_ms": 57.8,
+      "meets_slo": false
+    }
+  ],
+  "capacity_1_worker": {
+    "slo_p95_ms": 80,
+    "max_rps_within_slo": 537.0,
+    "at_concurrency": 2
+  },
+  "saturation_1_worker": {
+    "saturates_at_concurrency": 2,
+    "rps": 537.0,
+    "rule": "doubling concurrency gave < 15 % more throughput after this point"
+  },
+  "batch_cost": {
+    "batch_1": {
+      "concurrency": 1,
+      "requests": 1731,
+      "rps": 432.8,
+      "p50_ms": 2.3,
+      "p95_ms": 2.5,
+      "p99_ms": 2.9,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 1731
+      },
+      "ms_per_row": 2.3,
+      "rows_per_s": 432.8
+    },
+    "batch_100": {
+      "concurrency": 1,
+      "requests": 1431,
+      "rps": 357.8,
+      "p50_ms": 2.8,
+      "p95_ms": 2.9,
+      "p99_ms": 3.0,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 1431
+      },
+      "ms_per_row": 0.028,
+      "rows_per_s": 35780.0
+    }
+  },
+  "sweep_2_workers": [
+    {
+      "concurrency": 1,
+      "requests": 1776,
+      "rps": 444.0,
+      "p50_ms": 2.2,
+      "p95_ms": 2.4,
+      "p99_ms": 2.5,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 1776
+      },
+      "littles_law_latency_ms": 2.3,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 2,
+      "requests": 2951,
+      "rps": 737.8,
+      "p50_ms": 2.6,
+      "p95_ms": 3.0,
+      "p99_ms": 3.6,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 2951
+      },
+      "littles_law_latency_ms": 2.7,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 4,
+      "requests": 3476,
+      "rps": 869.0,
+      "p50_ms": 4.5,
+      "p95_ms": 6.1,
+      "p99_ms": 7.1,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 3476
+      },
+      "littles_law_latency_ms": 4.6,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 8,
+      "requests": 3205,
+      "rps": 801.2,
+      "p50_ms": 8.0,
+      "p95_ms": 19.4,
+      "p99_ms": 23.3,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 3205
+      },
+      "littles_law_latency_ms": 10.0,
+      "meets_slo": true
+    },
+    {
+      "concurrency": 16,
+      "requests": 3017,
+      "rps": 754.2,
+      "p50_ms": 20.5,
+      "p95_ms": 34.2,
+      "p99_ms": 42.5,
+      "errors": 0,
+      "replicas": 1,
+      "versions": {
+        "v1": 3017
+      },
+      "littles_law_latency_ms": 21.2,
+      "meets_slo": true
+    }
+  ],
+  "capacity_2_workers": {
+    "slo_p95_ms": 80,
+    "max_rps_within_slo": 869.0,
+    "at_concurrency": 4
+  },
+  "saturation_2_workers": {
+    "saturates_at_concurrency": 4,
+    "rps": 869.0,
+    "rule": "doubling concurrency gave < 15 % more throughput after this point"
+  },
+  "capacity_gain": 1.62
+}

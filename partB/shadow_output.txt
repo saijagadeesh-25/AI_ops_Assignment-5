@@ -1,0 +1,27 @@
+# Shadow comparison: prod (port 5101) vs candidate (port 5102)
+{
+  "requests_per_server": 200,
+  "model_versions": {
+    "prod": [
+      "v1"
+    ],
+    "candidate": [
+      "v2"
+    ]
+  },
+  "mean_abs_diff_min": 9.48,
+  "pct_diff_over_10_min": 35.0,
+  "max_abs_diff_min": 51.7,
+  "p95_latency_ms": {
+    "prod": 5.15,
+    "candidate": 5.16
+  },
+  "p50_latency_ms": {
+    "prod": 4.55,
+    "candidate": 4.54
+  },
+  "mae_vs_truth_on_these_200": {
+    "prod": 11.42,
+    "candidate": 6.11
+  }
+}

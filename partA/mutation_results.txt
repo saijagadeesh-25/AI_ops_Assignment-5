@@ -1,0 +1,9 @@
+CAUGHT  cross-field rule removed         -> 1 failed, 14 passed, 1 warning in 1.04s
+CAUGHT  client X-Request-ID ignored      -> 3 failed, 12 passed, 1 warning in 1.07s
+CAUGHT  /metrics requests counted        -> 1 failed, 14 passed, 1 warning in 1.02s
+CAUGHT  batch limit raised to 600        -> 1 failed, 14 passed, 1 warning in 1.00s
+CAUGHT  predictions returned sorted      -> 1 failed, 14 passed, 1 warning in 0.98s
+CAUGHT  hour range allows 24             -> 1 failed, 14 passed, 1 warning in 1.00s
+CAUGHT  500 leaks the exception text     -> 1 failed, 14 passed, 1 warning in 1.13s
+
+7/7 broken versions were caught by the tests

@@ -1,0 +1,26 @@
+t=0s   candidate replicas RUNNING = 1 (prod = 2)
+t=   3s  load on (10 clients)  candidate replicas RUNNING = 1
+t=   6s  load on (10 clients)  candidate replicas RUNNING = 1
+t=   9s  load on (10 clients)  candidate replicas RUNNING = 1
+t=  12s  load on (10 clients)  candidate replicas RUNNING = 1
+t=  15s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  18s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  21s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  24s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  27s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  30s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  33s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  36s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  39s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  42s  load on (10 clients)  candidate replicas RUNNING = 2
+t=  45s  load on (10 clients)  candidate replicas RUNNING = 2
+requests sent under load: 2008  peak candidate replicas: 2
+t=  49s  load off  candidate replicas RUNNING = 2
+t=  53s  load off  candidate replicas RUNNING = 2
+t=  57s  load off  candidate replicas RUNNING = 2
+t=  61s  load off  candidate replicas RUNNING = 2
+t=  66s  load off  candidate replicas RUNNING = 2
+t=  70s  load off  candidate replicas RUNNING = 2
+t=  74s  load off  candidate replicas RUNNING = 2
+t=  78s  load off  candidate replicas RUNNING = 2
+t=  82s  load off  candidate replicas RUNNING = 1
