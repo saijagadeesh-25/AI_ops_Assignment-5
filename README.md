@@ -11,13 +11,6 @@ pip install -r requirements.txt
 
 Ports 8000, 8100, 5101 and 5102 must be free.
 
-## Option 1: run everything in one go (about 6–8 minutes)
-
-```bash
-bash run_all.sh
-```
-
-This regenerates the data and models, runs every part below, and writes `REPORT.md` from the output files.
 
 ## Option 2: run each part separately
 
