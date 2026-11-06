@@ -12,7 +12,7 @@ pip install -r requirements.txt
 Ports 8000, 8100, 5101 and 5102 must be free.
 
 
-## Option 2: run each part separately
+##run each part separately
 
 Open every new terminal in this folder and activate the environment first:
 
@@ -121,11 +121,6 @@ Terminal 2 – run the smoke test (first run should pass, the second is expected
 ```
 Stop the server in Terminal 1 with `Ctrl+C`.
 
-### Report (after all parts)
-```bash
-pytest partA partB -q -p no:cacheprovider | tee test_results.txt
-python make_report.py                     # -> REPORT.md
-```
 
 ## Files
 
