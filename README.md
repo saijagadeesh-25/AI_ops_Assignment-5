@@ -9,52 +9,139 @@ conda create -n a5 python=3.12 -y && conda activate a5     # or: python -m venv 
 pip install -r requirements.txt
 ```
 
-## Run everything (about 6–8 minutes)
+Ports 8000, 8100, 5101 and 5102 must be free.
+
+## Option 1: run everything in one go (about 6–8 minutes)
 
 ```bash
 bash run_all.sh
 ```
 
-This regenerates the data and the models (`eta_data.py`), runs all tests, the load tests, MLflow
-registration + gate + shadow, the Ray verification, the smoke test, and finally writes `REPORT.md`
-from the output files. Ports 8000, 8100, 5101 and 5102 must be free.
+This regenerates the data and models, runs every part below, and writes `REPORT.md` from the output files.
 
-## Run parts one at a time (from this folder)
+## Option 2: run each part separately
 
+Open every new terminal in this folder and activate the environment first:
+
+```bash
+cd Module4_DA24B013 && conda activate a5
+```
+
+### Step 0 – data and models (once)
+
+**Terminal 1**
 ```bash
 python eta_data.py
 python -c "import pandas as pd, eta_data; pd.read_csv('data/eta_fresh.csv')[eta_data.FEATURES].head(200).to_csv('data/eta_sample.csv', index=False)"
+```
 
-# Part A
+### Part A – REST service
+
+**A1 – start the service (Terminal 1, keep it running)**
+```bash
 ETA_MODEL=data/eta_v1.joblib uvicorn eta_app:app --app-dir partA --port 8000
-pytest partA -q
-python partA/run_loadtest.py              # starts/stops its own server -> partA/loadtest_results.json
+```
 
-# Part B
+**A1 – try it (Terminal 2)**
+```bash
+curl -s localhost:8000/healthz
+curl -s -i -X POST localhost:8000/v1/models/eta:predict -H "Content-Type: application/json" -H "X-Request-ID: test-123" \
+  -d '{"instances":[{"distance_km":20,"n_stops":6,"hour":12,"weekday":2,"traffic_index":0.4,"rain":0,"weight_kg":8}]}'
+curl -s localhost:8000/metrics | grep eta_
+```
+Stop the server in Terminal 1 with `Ctrl+C`.
+
+**A2 – tests (Terminal 1)**
+```bash
+pytest partA -q
+python partA/mutation_check.py            # -> partA/mutation_results.txt
+```
+
+**A3 – load test (Terminal 1, port 8000 must be free; it starts and stops its own server)**
+```bash
+python partA/run_loadtest.py              # -> partA/loadtest_results.json
+```
+
+### Part B – MLflow
+
+Run this in every terminal used for Part B:
+```bash
 export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
-python partB/eta_mlflow.py register       # eta-model v1 (prod), v2 (candidate)
+```
+
+**B1 – register (Terminal 1)**
+```bash
+python partB/eta_mlflow.py register       # eta-model: version 1 = prod (v1), version 2 = candidate (v2)
+```
+Optional, to see the registry in the browser (Terminal 2, stop with `Ctrl+C` afterwards):
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5050      # open http://localhost:5050
+```
+
+**B2 – gate and tests (Terminal 1)**
+```bash
 python partB/eta_mlflow.py gate           # -> partB/gate_output.txt
 pytest partB -q
-mlflow models serve -m "models:/eta-model@prod"      -p 5101 --env-manager local   # terminal 2
-mlflow models serve -m "models:/eta-model@candidate" -p 5102 --env-manager local   # terminal 3
+```
+
+**B3 – shadow comparison (three terminals)**
+
+Terminal 1 – prod:
+```bash
+export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
+mlflow models serve -m "models:/eta-model@prod" -p 5101 --env-manager local
+```
+Terminal 2 – candidate:
+```bash
+export MLFLOW_TRACKING_URI=sqlite:///mlflow.db
+mlflow models serve -m "models:/eta-model@candidate" -p 5102 --env-manager local
+```
+Terminal 3 – once both servers are up:
+```bash
 python partB/shadow.py                    # -> partB/shadow_output.txt
+```
+Stop both servers with `Ctrl+C`.
 
-# Part C
+### Part C – Ray Serve sticky canary
+
+**C2 – verification (Terminal 1)**
+```bash
+ray stop
 python partC/verify_ray.py                # -> partC/verify_output.txt
-python partC/autoscale_demo.py            # optional, -> partC/autoscale_output.txt
+```
 
-# Part D (against any running server)
-python partD/smoke_eta.py --url http://127.0.0.1:8000/v1/models/eta:predict --expect-version v1
+**C3 – autoscaling evidence (Terminal 1, optional)**
+```bash
+python partC/autoscale_demo.py           # -> partC/autoscale_output.txt
+```
+
+### Part D – smoke test
+
+Terminal 1 – start the v1 service:
+```bash
+ETA_MODEL=data/eta_v1.joblib uvicorn eta_app:app --app-dir partA --port 8000
+```
+Terminal 2 – run the smoke test (first run should pass, the second is expected to fail on the version check):
+```bash
+{ python partD/smoke_eta.py --url http://127.0.0.1:8000/v1/models/eta:predict --expect-version v1; echo "exit code: $?"; echo; \
+  python partD/smoke_eta.py --url http://127.0.0.1:8000/v1/models/eta:predict --expect-version v2; echo "exit code: $?"; } | tee partD/smoke_output.txt
+```
+Stop the server in Terminal 1 with `Ctrl+C`.
+
+### Report (after all parts)
+```bash
+pytest partA partB -q -p no:cacheprovider | tee test_results.txt
+python make_report.py                     # -> REPORT.md
 ```
 
 ## Files
 
 | Part | Files |
 |---|---|
-| A | `eta_app.py`, `test_eta_app.py`, `run_loadtest.py`, `mutation_check.py`, `loadtest_results.json` |
+| A | `eta_app.py`, `test_eta_app.py`, `run_loadtest.py`, `mutation_check.py`, `loadtest_results.json`, `mutation_results.txt` |
 | B | `eta_mlflow.py`, `test_gate.py`, `shadow.py`, `gate_output.txt`, `shadow_output.txt` |
-| C | `eta_ray.py`, `verify_ray.py`, `autoscale_demo.py`, `verify_output.txt` |
-| D | `smoke_eta.py` (abort criteria are in `REPORT.md`) |
+| C | `eta_ray.py`, `verify_ray.py`, `autoscale_demo.py`, `verify_output.txt`, `autoscale_output.txt` |
+| D | `smoke_eta.py`, `smoke_output.txt` (abort criteria are in `REPORT.md`) |
 
 `eta_data.py` and `load_test.py` are the provided starter files, unchanged. Model files and
 databases are not included; they are regenerated by `eta_data.py` / `run_all.sh`.
