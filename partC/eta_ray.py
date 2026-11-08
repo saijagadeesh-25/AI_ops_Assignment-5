@@ -19,6 +19,7 @@ the hash-based sticky routing and header override are mine.
 """
 import hashlib
 import os
+import sys
 import time
 from typing import List, Optional
 
@@ -29,9 +30,22 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ray import serve
 from ray.serve.handle import DeploymentHandle
 
+# Ray worker processes may not have this folder on their path (e.g. when the app is imported from
+# somewhere else), so ship this module's classes to the workers by value instead of by import name.
+import ray.cloudpickle as _cp  # noqa: E402
+_cp.register_pickle_by_value(sys.modules[__name__])
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V1_PATH = os.getenv("ETA_V1", os.path.join(ROOT, "data", "eta_v1.joblib"))
-V2_PATH = os.getenv("ETA_V2", os.path.join(ROOT, "data", "eta_v2.joblib"))
+def _bundle_path(env, name):
+    # env var first, then <project>/data/, then data/ in the current folder
+    if os.getenv(env):
+        return os.path.abspath(os.getenv(env))
+    here = os.path.join(ROOT, "data", name)
+    return here if os.path.exists(here) else os.path.abspath(os.path.join("data", name))
+
+
+V1_PATH = _bundle_path("ETA_V1", "eta_v1.joblib")
+V2_PATH = _bundle_path("ETA_V2", "eta_v2.joblib")
 
 REPLICA_CPU = 0.25
 SALT = "swiftparcel-eta-canary-v1"   # change the salt only if you want to reshuffle all customers
